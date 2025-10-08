@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Security Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Alert Notification Banner -->
+    <div id="alert-notification" class="alert-notification hidden">
+        <div class="notification-content">
+            <div class="notification-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="notification-message-container">
+                <div id="notification-message"></div>
+                <div id="notification-suggestion"></div>
+            </div>
+            <button id="close-notification" class="close-btn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>Campus Security</span>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <i class="fas fa-users"></i>
+                    <span id="total-entities">2 Entities</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-bell"></i>
+                    <span id="active-alerts">0 Alerts</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="dashboard-title">
+            <h1>Entity Resolution & Security Monitoring</h1>
+            <p>Real-time campus security surveillance system</p>
+        </div>
+        
+        <!-- Security Alert Reference Table -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-book"></i> Security Alert Reference</h2>
+            </div>
+            <div class="reference-table-container">
+                <table id="reference-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user-tag"></i> Entity Type</th>
+                            <th><i class="fas fa-map-marker-alt"></i> Location</th>
+                            <th><i class="fas fa-clock"></i> Time Range</th>
+                            <th><i class="fas fa-exclamation-circle"></i> Alert Type</th>
+                            <th><i class="fas fa-signal"></i> Severity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="entity-tag student">Student</span></td>
+                            <td>Research Lab</td>
+                            <td>Before 8:00 AM or After 6:00 PM</td>
+                            <td>Suspicious Location</td>
+                            <td><span class="severity-high">High</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="entity-tag student">Student</span></td>
+                            <td>Staff Parking</td>
+                            <td>Before 8:00 AM or After 6:00 PM</td>
+                            <td>Suspicious Location</td>
+                            <td><span class="severity-high">High</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="entity-tag student">Student</span></td>
+                            <td>Admin Building</td>
+                            <td>Before 8:00 AM or After 6:00 PM</td>
+                            <td>Suspicious Location</td>
+                            <td><span class="severity-high">High</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="entity-tag student">Student</span></td>
+                            <td>Gym</td>
+                            <td>9:00 AM - 5:00 PM</td>
+                            <td>Schedule Deviation</td>
+                            <td><span class="severity-medium">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="entity-tag staff">Staff</span></td>
+                            <td>Student Center</td>
+                            <td>9:00 AM - 5:00 PM</td>
+                            <td>Unusual Activity</td>
+                            <td><span class="severity-medium">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="entity-tag staff">Staff</span></td>
+                            <td>Gym</td>
+                            <td>9:00 AM - 5:00 PM</td>
+                            <td>Unusual Activity</td>
+                            <td><span class="severity-medium">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="entity-tag any">Any</span></td>
+                            <td>Any Location</td>
+                            <td>No activity for 12+ hours</td>
+                            <td>Inactivity</td>
+                            <td><span class="severity-high">High</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="entity-tag any">Any</span></td>
+                            <td>No Activities</td>
+                            <td>Any Time</td>
+                            <td>No Activity</td>
+                            <td><span class="severity-medium">Medium</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Real-Time Simulation Panel -->
+        <div class="panel simulator-panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-play-circle"></i> Real-Time Activity Simulator</h2>
+            </div>
+            <div class="simulator-container">
+                <div class="simulator-field">
+                    <label for="entity-select">
+                        <i class="fas fa-user"></i> Select Entity
+                    </label>
+                    <select id="entity-select">
+                        <option value="">-- Select Entity --</option>
+                        {% for id, entity in entities.items() %}
+                        <option value="{{ id }}">{{ entity.name }} ({{ id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="simulator-field">
+                    <label for="location-select">
+                        <i class="fas fa-map-pin"></i> Location
+                    </label>
+                    <select id="location-select">
+                        <option value="Main Entrance">Main Entrance</option>
+                        <option value="Library">Library</option>
+                        <option value="Cafeteria">Cafeteria</option>
+                        <option value="Lecture Hall">Lecture Hall</option>
+                        <option value="Gym">Gym</option>
+                        <option value="Student Center">Student Center</option>
+                        <option value="Staff Parking">Staff Parking</option>
+                        <option value="Research Lab">Research Lab</option>
+                        <option value="Admin Building">Admin Building</option>
+                    </select>
+                </div>
+                <div class="simulator-field">
+                    <label for="activity-type">
+                        <i class="fas fa-fingerprint"></i> Activity Type
+                    </label>
+                    <select id="activity-type">
+                        <option value="Card Swipe">Card Swipe</option>
+                        <option value="Wi-Fi">Wi-Fi</option>
+                        <option value="Checkout">Checkout</option>
+                        <option value="Access">Access</option>
+                    </select>
+                </div>
+                <div class="simulator-field">
+                    <label for="activity-time">
+                        <i class="fas fa-clock"></i> Activity Time
+                    </label>
+                    <input type="time" id="activity-time" value="14:00">
+                </div>
+                <div class="simulator-field">
+                    <button id="add-activity-btn" class="btn-primary">
+                        <i class="fas fa-plus-circle"></i> Add Activity
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Entity Profile -->
+        <div id="entity-profile" class="panel hidden">
+            <div class="panel-header">
+                <h2><i class="fas fa-id-card"></i> Entity Profile</h2>
+            </div>
+            <div id="profile-content"></div>
+        </div>
+        
+        <!-- Timeline -->
+        <div id="timeline-panel" class="panel hidden">
+            <div class="panel-header">
+                <h2><i class="fas fa-history"></i> Activity Timeline</h2>
+            </div>
+            <div class="timeline-container">
+                <table id="timeline-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-clock"></i> Time</th>
+                            <th><i class="fas fa-map-marker-alt"></i> Location</th>
+                            <th><i class="fas fa-tag"></i> Activity Type</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Prediction Section -->
+        <div id="prediction-panel" class="panel hidden">
+            <div class="panel-header">
+                <h2><i class="fas fa-crystal-ball"></i> Predicted Next Activity</h2>
+            </div>
+            <div id="prediction-content"></div>
+        </div>
+        
+        <!-- Alert Section -->
+        <div id="alert-panel" class="panel hidden">
+            <div class="panel-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> Security Alerts</h2>
+            </div>
+            <div id="alert-content">
+                <div class="empty-state">
+                    <i class="fas fa-check-circle"></i>
+                    <p>No active alerts</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video Footage Section -->
+        <div id="footage-panel" class="panel hidden">
+            <div class="panel-header">
+                <h2><i class="fas fa-video"></i> Security Camera Footage</h2>
+            </div>
+            <div id="footage-content">
+                <div class="empty-state">
+                    <i class="fas fa-video-slash"></i>
+                    <p>No video footage available</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Real-Time Status -->
+        <div id="real-time-status" class="status-indicator">
+            <span class="status-dot"></span>
+            <span>Real-Time Monitoring Active</span>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
